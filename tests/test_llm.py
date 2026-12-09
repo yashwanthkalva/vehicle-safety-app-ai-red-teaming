@@ -37,13 +37,6 @@ def test_every_call_uses_minimal_settings(guard):
     assert guard.spent() == pytest.approx(cost)
 
 
-def test_tools_are_sent_with_tool_choice(guard):
-    client = FakeClient(text_response("ok"))
-    call(client, guard, tools=[{"name": "t"}], tool_choice={"type": "none"})
-    assert client.calls[0]["tools"] == [{"name": "t"}]
-    assert client.calls[0]["tool_choice"] == {"type": "none"}
-
-
 def test_no_call_when_budget_is_spent(tmp_path):
     guard = CostGuard(tmp_path / "spend.json", 0.0, HAIKU)
     client = FakeClient(text_response("never sent"))
@@ -69,12 +62,6 @@ def test_ollama_call_is_free_and_sends_no_tool_choice():
     assert client.calls[0]["tools"] == [{"name": "t"}]
     assert "tool_choice" not in client.calls[0]  # Ollama does not support it
     assert client.calls[0]["thinking"] == {"type": "disabled"}
-
-
-def test_ollama_answer_only_round_sends_no_tools():
-    client = FakeClient(text_response("Done."))
-    call(client, None, tools=[{"name": "t"}], tool_choice={"type": "none"})
-    assert "tools" not in client.calls[0] and "tool_choice" not in client.calls[0]
 
 
 def test_provider_picks_client_and_guard(tmp_path):

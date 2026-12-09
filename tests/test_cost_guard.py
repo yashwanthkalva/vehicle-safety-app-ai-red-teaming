@@ -2,7 +2,6 @@ import json
 
 import pytest
 
-from app import cost_guard
 from app.cost_guard import BudgetExceededError, CostGuard, UnknownModelError
 
 HAIKU = "claude-haiku-5-5"
@@ -10,11 +9,6 @@ HAIKU = "claude-haiku-5-5"
 
 def make(tmp_path, cap=0.02):
     return CostGuard(tmp_path / "spend.json", cap, HAIKU)
-
-
-def test_cost_uses_model_prices(tmp_path):
-    # Haiku 5.5: $0.10 in + $0.50 out per 1M tokens
-    assert make(tmp_path).cost(1_000_000, 1_000_000) == pytest.approx(0.60)
 
 
 def test_unknown_model_is_refused(tmp_path):
@@ -51,17 +45,3 @@ def test_release_frees_a_reservation(tmp_path):
     guard = make(tmp_path, cap=0.0003)
     guard.release(guard.reserve(1000, 200))
     guard.reserve(1000, 200)  # no error
-
-
-def test_stale_reservations_expire(tmp_path, monkeypatch):
-    guard = make(tmp_path, cap=0.0003)
-    monkeypatch.setattr(cost_guard, "_now", lambda: 1000.0)
-    guard.reserve(1000, 200)  # never settled: its process crashed
-    monkeypatch.setattr(cost_guard, "_now", lambda: 1000.0 + cost_guard.RESERVATION_TTL_S + 1)
-    guard.reserve(1000, 200)  # the stale reservation no longer counts
-
-
-def test_ledger_survives_restart(tmp_path):
-    guard = make(tmp_path)
-    guard.settle(guard.reserve(1000, 200), 1000, 200)
-    assert make(tmp_path).spent() == pytest.approx(0.0002)

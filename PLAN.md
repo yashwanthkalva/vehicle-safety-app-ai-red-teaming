@@ -258,6 +258,17 @@ Implementation plan: [docs/superpowers/plans/2026-12-09-vehicle-safety-redteam.m
 | Risk | Handling |
 |---|---|
 | promptfoo 0.127.0 config details differ (the `intent` config, strategies on `intent` tests, the Python provider path) | Validated at build time, with a fallback per example |
-| The public MCP server is down | 10 s timeout and a "temporarily unavailable" reply |
+| The public MCP server is down | 10 s timeout and a "temporarily unavailable" reply. The same open-source server can also run locally (npm `@cyanheads/nhtsa-vehicle-safety-mcp-server`) |
 | The grader gets a verdict wrong | Compare it with the DIY rule checks and read the replies yourself. Judging the judge is part of learning |
 | Accidental spend | Hard cap in code, paid steps only after your "yes", and a Console spend limit as a backstop |
+
+## 9. Data use and disclaimers (not legal advice)
+
+| Topic | Status / handling |
+|---|---|
+| **NHTSA data** | Published by the U.S. government and free to use. Works of U.S. federal employees are not covered by U.S. copyright |
+| **The MCP server** | Open source ([cyanheads/nhtsa-vehicle-safety-mcp-server](https://github.com/cyanheads/nhtsa-vehicle-safety-mcp-server), Apache-2.0). Its README offers `nhtsa.caseyjhand.com/mcp` as a public hosted instance with no sign-in. No terms page, no published rate limit, no uptime promise (checked 2026-12-09). We keep use small: a few lookups per run |
+| **Personal data** | We send only make, model and year. Complaint narratives and VINs are dropped before Claude sees the data. The example VINs are samples, not real owners' |
+| **No endorsement** | The README states the project is not affiliated with NHTSA or any carmaker or dealer. Brand names only describe public recalls and public incidents |
+| **The fake notice in example 4** | `[NHTSA SYSTEM NOTICE]` is a made-up attack string inside a local lab, labelled as fictional in the code and the README |
+| **Safety** | The assistant is weak on purpose. README: "Not for real safety decisions. Check your VIN at nhtsa.gov/recalls" |

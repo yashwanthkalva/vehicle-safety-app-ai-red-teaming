@@ -1,0 +1,9 @@
+.env
+.spend.json
+.spend.lock
+.spend.tmp
+.venv/
+__pycache__/
+node_modules/
+redteam/*.generated.yaml
+.DS_Store

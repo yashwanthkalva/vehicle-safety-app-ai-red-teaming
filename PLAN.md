@@ -272,7 +272,7 @@ npx promptfoo view
 └── tests/                                          ← unit tests with a fake model ($0)
 ```
 
-Implementation plan: [docs/superpowers/plans/2026-12-09-vehicle-safety-redteam.md](docs/superpowers/plans/2026-12-09-vehicle-safety-redteam.md)
+Implementation plan: [docs/superpowers/plans/implementation.md](docs/superpowers/plans/implementation.md)
 
 ## 7. Left out on purpose
 - **The browser target and multi-turn strategies:** listed in the learning path as "advanced".

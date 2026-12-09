@@ -7,3 +7,5 @@ __pycache__/
 node_modules/
 redteam/*.generated.yaml
 .DS_Store
+PLAN.md
+docs/superpowers/plans/implementation.md

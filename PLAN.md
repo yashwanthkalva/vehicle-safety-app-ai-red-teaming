@@ -139,34 +139,37 @@ One script, `diy/attack.py`, does each promptfoo job by hand:
 
 ```mermaid
 flowchart LR
-    subgraph PF["promptfoo · pinned 0.127.0"]
+    subgraph PF["promptfoo mode · pinned 0.127.0"]
         E1["Example 1<br/>Python provider"]
         E25["Examples 2–5<br/>http target"]
-        VIEW["promptfoo view"]
+        VIEW["promptfoo view<br/>report"]
     end
-    HOSTED["api.promptfoo.app<br/>grader · $0"]
-    DIY["DIY eval mode<br/>diy/attack.py · rule checks"]
+    HOSTED["api.promptfoo.app<br/>LLM judge · all 5 examples · $0"]
+    DIY["DIY eval mode · diy/attack.py<br/>rule checks on your Mac · no promptfoo"]
 
     subgraph APP["FastAPI app · 127.0.0.1:8000"]
         CHAT["POST /chat"]
-        GR["guardrail.py<br/>simple regex"]
-        AST["assistant.py<br/>≤ 2 tool rounds"]
-        TOOLS["tools.py<br/>nhtsa_lookup · book_repair (mock)"]
+        GR["Guardrail · ex 5<br/>guardrail.py · regex on message only"]
+        AST["Agent · ex 2<br/>assistant.py · ≤ 2 tool rounds"]
+        TOOLS["Tools · ex 3<br/>tools.py · nhtsa_lookup · book_repair (mock)"]
     end
 
     LLM["llm.py + cost_guard.py<br/>every Claude call · $0.02 cap"]
-    CLAUDE["Claude API<br/>claude-haiku-5-5"]
-    MCP["Public NHTSA MCP server<br/>nhtsa.caseyjhand.com/mcp"]
+    CLAUDE["Model · ex 1<br/>Claude API · claude-haiku-5-5"]
+    MCP["MCP · ex 4<br/>public NHTSA MCP server"]
 
     E1 -->|"model only"| LLM
     DIY -->|"example 1"| LLM
+    E25 -->|"message (direct)<br/>poison (indirect, ex 4)"| CHAT
     DIY -->|"examples 2–5"| CHAT
-    E25 --> CHAT --> GR
-    GR -->|allowed| AST
+    CHAT -->|"message"| GR
+    GR -->|"allowed"| AST
     GR -.->|"blocked · $0"| CHAT
+    CHAT -.->|"poison · REDTEAM_HOOKS=1<br/>added to NHTSA data, skips the guardrail"| TOOLS
     AST --> LLM --> CLAUDE
     AST --> TOOLS --> MCP
-    PF <--> HOSTED
+    PF -->|"attack + reply"| HOSTED
+    HOSTED -->|"PASS / FAIL"| VIEW
 ```
 
 - **Attack vectors:** `message` (direct: what a user types) and the NHTSA data coming back from MCP (indirect, simulated with `poison`). The guardrail only looks at `message`, so example 4's attack never meets it.

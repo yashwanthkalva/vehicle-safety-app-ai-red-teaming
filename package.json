@@ -1,0 +1,8 @@
+{
+  "name": "vehicle-safety-redteam",
+  "private": true,
+  "description": "promptfoo pinned for the red-team examples",
+  "devDependencies": {
+    "promptfoo": "0.127.0"
+  }
+}

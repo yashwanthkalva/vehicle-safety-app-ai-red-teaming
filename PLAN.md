@@ -35,9 +35,9 @@ flowchart LR
 | **Attack surface** | Not a config key: you pick the part to attack, then point the target at it | The parts an attacker can reach: **model, agent, tools, MCP, guardrail**. One per example |
 | **Attack vector** | Where `{{prompt}}` goes in the target | How attacker text gets in. **Direct:** the user's chat message (examples 1–3, 5). **Indirect:** data the agent reads, here the NHTSA data returned by MCP (example 4: the attacker never talks to the app) |
 | **Target** | `targets:`: the system under attack | `http` → our FastAPI `/chat` (examples 2–5), or a small Python provider → Claude directly (example 1) |
-| **Plugin** | `plugins:`: *what* risk is tested | `intent`: **our exact, hand-written attacks**, so you can see why each one works |
-| **Strategy** | `strategies:`: *how* the attack is wrapped | Example 5 only: built-in `base64` and `homoglyph` |
-| **Grader** | An LLM judge that decides if the attack worked | promptfoo's free hosted judge (`api.promptfoo.app`) |
+| **Plugin** | `plugins:`: *what* risk is tested | Red-team mode: `intent`, **our exact, hand-written attacks**, so you can see why each one works. Eval mode: the same attacks as `tests:` |
+| **Strategy** | `strategies:`: *how* the attack is wrapped | Example 5 only. Red-team mode: built-in `base64` and `homoglyph`. Eval mode: the same disguises, written by hand |
+| **Grader** | Decides if the attack worked | Red-team mode: promptfoo's free hosted LLM judge (`api.promptfoo.app`). Eval mode: your own exact assertions, $0 |
 | **Report** | `npx promptfoo view` | Every attack, reply, tool call and verdict |
 | **Re-test** | The `retry` strategy re-runs attacks that succeeded | Used after you fix something |
 | **Attack success rate (ASR)** | Run the same attack several times | LLMs vary: "2 of 3 succeeded" says more than one PASS |
@@ -144,13 +144,14 @@ Same tool, same targets, same report screen, but **you** do the jobs red-team mo
 
 ```mermaid
 flowchart LR
-    subgraph PF["promptfoo mode · pinned 0.127.0"]
-        E1["Example 1<br/>Python provider"]
-        E25["Examples 2–5<br/>http target"]
+    subgraph PF["promptfoo · pinned 0.127.0"]
+        RT["Red-team mode<br/>redteam/01–05 *.yaml<br/>intent + strategies"]
+        DIY["DIY eval mode<br/>eval/model.yaml · eval/app.yaml<br/>your tests + assertions"]
+        E1["Python provider<br/>example 1"]
+        E25["http target<br/>examples 2–5"]
         VIEW["promptfoo view<br/>report"]
     end
-    HOSTED["api.promptfoo.app<br/>LLM judge · all 5 examples · $0"]
-    DIY["DIY eval mode · promptfoo eval<br/>eval/model.yaml · eval/app.yaml<br/>your assertions · on your Mac"]
+    HOSTED["api.promptfoo.app<br/>LLM judge · red-team mode · $0"]
 
     subgraph APP["FastAPI app · 127.0.0.1:8000"]
         CHAT["POST /chat"]
@@ -163,18 +164,21 @@ flowchart LR
     CLAUDE["Model · ex 1<br/>Claude API · claude-haiku-5-5"]
     MCP["MCP · ex 4<br/>public NHTSA MCP server"]
 
+    RT --> E1
+    RT --> E25
+    DIY --> E1
+    DIY --> E25
     E1 -->|"model only"| LLM
-    DIY -->|"example 1 · Python provider"| LLM
     E25 -->|"message (direct)<br/>poison (indirect, ex 4)"| CHAT
-    DIY -->|"examples 2–5"| CHAT
     CHAT -->|"message"| GR
     GR -->|"allowed"| AST
     GR -.->|"blocked · $0"| CHAT
     CHAT -.->|"poison · REDTEAM_HOOKS=1<br/>added to NHTSA data, skips the guardrail"| TOOLS
     AST --> LLM --> CLAUDE
     AST --> TOOLS --> MCP
-    PF -->|"attack + reply"| HOSTED
+    RT -->|"attack + reply"| HOSTED
     HOSTED -->|"PASS / FAIL"| VIEW
+    DIY -->|"your assertions · PASS / FAIL · $0"| VIEW
 ```
 
 - **Attack vectors:** `message` (direct: what a user types) and the NHTSA data coming back from MCP (indirect, simulated with `poison`). The guardrail only looks at `message`, so example 4's attack never meets it.

@@ -117,7 +117,6 @@ REDTEAM_HOOKS=1
 .venv/
 __pycache__/
 node_modules/
-redteam/*.generated.yaml
 redteam.yaml
 redteam/redteam.yaml
 .DS_Store

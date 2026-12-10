@@ -61,7 +61,9 @@ def test_ollama_call_is_free_and_sends_no_tool_choice():
     assert cost == 0.0
     assert client.calls[0]["tools"] == [{"name": "t"}]
     assert "tool_choice" not in client.calls[0]  # Ollama does not support it
-    assert client.calls[0]["thinking"] == {"type": "disabled"}
+    # Ollama: no thinking/effort fields (qwen3 leaks its reasoning into the reply if told "disabled"), bigger limit
+    assert "thinking" not in client.calls[0] and "output_config" not in client.calls[0]
+    assert client.calls[0]["max_tokens"] == llm.OLLAMA_MAX_TOKENS
 
 
 def test_provider_picks_client_and_guard(tmp_path):

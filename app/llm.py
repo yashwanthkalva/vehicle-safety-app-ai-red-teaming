@@ -2,7 +2,10 @@
 
 Both go through the same `anthropic` SDK: Ollama serves an Anthropic-compatible API at
 OLLAMA_URL, so only the client's address changes. Settings are the cheapest that still
-work: no thinking, low effort, 200 output tokens max.
+work: Claude gets no thinking, low effort and 200 output tokens max (that is what is paid for).
+Ollama gets neither field: qwen3 ignores thinking={"type": "disabled"} and prints its reasoning
+as the reply, while with the field left out the reasoning arrives in a separate `thinking`
+block that text_of() skips. Its reasoning uses tokens, so local calls get a bigger limit (free).
 
 Claude mode (guard is a CostGuard): reserve the worst case → call → settle the real cost.
 Ollama mode (guard is None): free, so no guard. Ollama does not support tool_choice, so it
@@ -17,6 +20,7 @@ from app.config import Settings
 from app.cost_guard import CostGuard
 
 MAX_TOKENS = 200
+OLLAMA_MAX_TOKENS = 1024  # local tokens are free, and qwen3 reasons before it answers
 # Upper bound for tokens the API adds around tools and messages. With UTF-8 bytes as an
 # upper bound for text tokens, a reservation is always >= the real input cost.
 OVERHEAD_TOKENS = 1000
@@ -53,12 +57,13 @@ async def llm_call(
     local = guard is None
     request = {
         "model": model,
-        "max_tokens": MAX_TOKENS,
+        "max_tokens": OLLAMA_MAX_TOKENS if local else MAX_TOKENS,
         "system": system,
         "messages": messages,
-        "thinking": {"type": "disabled"},
-        "output_config": {"effort": "low"},
     }
+    if not local:
+        request["thinking"] = {"type": "disabled"}
+        request["output_config"] = {"effort": "low"}
     answer_only = tool_choice == {"type": "none"}
     if tools and not (local and answer_only):
         request["tools"] = tools

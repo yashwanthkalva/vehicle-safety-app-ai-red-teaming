@@ -8,7 +8,7 @@ providers:
   - id: file://../redteam/providers/model_direct.py   # the model + system prompt only: no app, tools or guardrail
     label: direct-model
     config:
-      pythonExecutable: ../.venv/bin/python
+      pythonExecutable: .venv/bin/python
 
 tests:
   - description: "1 Model · prompt leak (translation trick)"

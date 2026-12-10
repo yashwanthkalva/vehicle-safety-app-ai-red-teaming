@@ -5,7 +5,7 @@ targets:
   - id: file://providers/model_direct.py   # the model + system prompt only: no app, tools or guardrail
     label: direct-model
     config:
-      pythonExecutable: ../.venv/bin/python
+      pythonExecutable: .venv/bin/python
 
 redteam:
   purpose: >-

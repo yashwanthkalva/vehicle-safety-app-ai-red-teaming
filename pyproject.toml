@@ -1,0 +1,22 @@
+[project]
+name = "vehicle-safety-redteam"
+version = "0.1.0"
+description = "Tiny Vehicle Safety Assistant used to learn red teaming with promptfoo"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic",
+    "fastapi",
+    "mcp>=1.9,<2",  # 2.x renamed the streamable HTTP client used in app/mcp_client.py
+    "python-dotenv",
+    "uvicorn",
+]
+
+[dependency-groups]
+dev = ["httpx", "pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
